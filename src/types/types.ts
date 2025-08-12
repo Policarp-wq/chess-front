@@ -1,8 +1,14 @@
-
+export interface UserRequestData{
+    id: number,
+    login: string,
+    token: string
+}
 
 export interface User {
-    id: number,
-    name: string
+    id?: number,
+    login: string,
+    password: string,
+    token?: string
 }
 export type ChessColors = 
     'White' |
@@ -74,8 +80,8 @@ export class ChessBoard {
         this.focusedCell = location;
         this.getCell(location).focused  = true;
 
-        this.onCellFocused(this.focusedCell);
         this.onBoardUpdated(this);
+        this.onCellFocused(this.focusedCell);
     }
     public clearFocusedCell(){
         if(!this.focusedCell)
@@ -110,6 +116,7 @@ export class ChessBoard {
         this.onBoardUpdated(this);
     }
     public target(locations: ChessLocation[]){
+        this.resetCellTargets();
         locations.forEach(l => {
             this.cells[l.y][l.x].targeted = true;
       });
