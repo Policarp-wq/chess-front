@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 export type TGameEntryProps = {
-    onJoinGame: (info: IGameInfo) => void,
-    onCreateGame: (playerId: string) => void;
+    onJoinGame: (gameId: string) => void,
+    onCreateGame: () => void;
 }
 export interface IGameInfo{
     gameId: string,
@@ -10,35 +10,26 @@ export interface IGameInfo{
 }
 
 export const GameEntry = ({onCreateGame, onJoinGame} : TGameEntryProps) => {
-    const [game, setGame] = useState<IGameInfo>({
-        gameId: "",
-        playerId: ""
-    });
+    const [gameId, setGameId] = useState<string>("");
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        if(name == "playerId" && isNaN(+value)) return;
-        setGame(prev => ({ ...prev, [name]: value }));
+        setGameId(e.target.value);
     };
-    const handleCreateGame = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleCreateGame = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
-        onCreateGame(game.playerId);
+        onCreateGame();
     };
-    const handleJoinGame = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleJoinGame = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
-        onJoinGame(game);
+        onJoinGame(gameId);
     };
 
     return (
-         <div className="flex flex-col gap-2 text-[1.5rem] w-[100%] border-[1px] border-yellow-500 p-2">
-          <h1 className="text-[2rem] ">{game.gameId.length > 0 ? game.gameId : "No Game ID"}</h1>
-          <form onSubmit={handleCreateGame} className="flex flex-row justify-between">
-            <input type="text" name="playerId" className="border-[1px] border-gray-500" value={game.playerId} onChange={handleInputChange} />
-            <button className="bg-gray-500 border-[1px] border-yellow-500 p-1" type="submit">Send</button>
-          </form>
-          <form onSubmit={handleJoinGame} className="flex flex-row justify-between">
-            <input type="text" name="gameId" className="border-[1px] border-gray-500" value={game.gameId} onChange={handleInputChange} />
-            <button className="bg-gray-500 border-[1px] border-yellow-500 p-1" type="submit">Join</button>
-          </form>
+        <div className="flex flex-col gap-2 text-[1.5rem] w-[100%] border-[1px] border-yellow-500 p-2">
+            <input value={gameId} onChange={handleInputChange}/>
+            <div className="flex flex-row justify-between">
+                <button onClick={handleCreateGame} className="w-[35%]">Create game</button>
+                <button onClick={handleJoinGame} disabled={gameId.length == 0} className="w-[35%]">Join game</button>
+            </div>
         </div>
     )
 }
